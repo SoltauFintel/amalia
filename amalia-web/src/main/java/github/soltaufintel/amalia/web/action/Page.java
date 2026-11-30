@@ -105,7 +105,7 @@ public abstract class Page extends Action {
      * @param selected ID can be null or empty
      * @param withEmptyItem -
      */
-    public void combobox_idAndLabel(String listName, Collection<IdAndLabel> items, String selected, boolean withEmptyItem) {
+    public void combobox_idAndLabel(String listName, Collection<? extends IdAndLabel> items, String selected, boolean withEmptyItem) {
         ComboboxCreator.combobox_idAndLabel(listName, items, selected, withEmptyItem, model);
     }
 
@@ -127,7 +127,7 @@ public abstract class Page extends Action {
      * @param selectedItems ID list, list can be null
      * @param withEmptyItem -
      */
-    public void combobox_idAndLabel(String listName, Collection<IdAndLabel> items, Collection<String> selectedItems, boolean withEmptyItem) {
+    public void combobox_idAndLabel(String listName, Collection<? extends IdAndLabel> items, Collection<String> selectedItems, boolean withEmptyItem) {
         ComboboxCreator.combobox_idAndLabel(listName, items, selectedItems, withEmptyItem, model);
     }
 }
