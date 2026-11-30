@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
 
 import org.apache.http.HttpHost;
 import org.apache.http.HttpStatus;
@@ -34,7 +35,23 @@ import com.google.gson.JsonSyntaxException;
 public class REST {
     private final URI uri;
     private String authorization = null;
-    private boolean handleErrors = true;
+    private Consumer<CloseableHttpResponse> errorHandler = response -> {
+        final int status = response.getStatusLine().getStatusCode();
+        if (status == HttpStatus.SC_INTERNAL_SERVER_ERROR) {
+            try {
+                String entityStr = EntityUtils.toString(response.getEntity());
+                Logger.debug("REST error response: " + entityStr);
+                ErrorMessage msg = new Gson().fromJson(entityStr, ErrorMessage.class);
+                if (msg != null) {
+                    throw new RestException(msg, status);
+                }
+            } catch (JsonSyntaxException | IOException fallthru) {
+            }
+        }
+        if (status < HttpStatus.SC_OK || status > 299) { // Status 2xx is okay.
+            throw new RestStatusException(status);
+        }
+    };
     private CloseableHttpClient client = null;
     
     public REST(String url) {
@@ -48,15 +65,23 @@ public class REST {
     public REST withAuthorization(String authorization) {
         REST rest = new REST(uri);
         rest.authorization = authorization;
-        rest.handleErrors = handleErrors;
+        rest.errorHandler = errorHandler;
         rest.client = client;
         return rest;
     }
-    
+
+    public REST withAuthorizationAndErrorHandling(String authorization, Consumer<CloseableHttpResponse> errorHandler) {
+        REST rest = new REST(uri);
+        rest.authorization = authorization;
+        rest.errorHandler = errorHandler;
+        rest.client = client;
+        return rest;
+    }
+
     public REST withoutErrorHandling() {
         REST rest = new REST(uri);
         rest.authorization = authorization;
-        rest.handleErrors = false;
+        rest.errorHandler = null;
         rest.client = client;
         return rest;
     }
@@ -64,7 +89,7 @@ public class REST {
     public REST withClient(CloseableHttpClient client) {
         REST rest = new REST(uri);
         rest.authorization = authorization;
-        rest.handleErrors = handleErrors;
+        rest.errorHandler = errorHandler;
         rest.client = client;
         return rest;
     }
@@ -162,8 +187,8 @@ public class REST {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        if (handleErrors) {
-            handleError(response);
+        if (errorHandler != null) {
+            errorHandler.accept(response);
         }
         return new RestResponse(response, client == null ? httpClient : null);
     }
@@ -178,24 +203,6 @@ public class REST {
         return HttpClients.custom().build();
     }
 
-    protected void handleError(CloseableHttpResponse response) {
-        final int status = response.getStatusLine().getStatusCode();
-        if (status == HttpStatus.SC_INTERNAL_SERVER_ERROR) {
-            try {
-                String entityStr = EntityUtils.toString(response.getEntity());
-                Logger.debug("REST error response: " + entityStr);
-                ErrorMessage msg = new Gson().fromJson(entityStr, ErrorMessage.class);
-                if (msg != null) {
-                    throw new RestException(msg, status);
-                }
-            } catch (JsonSyntaxException | IOException fallthru) {
-            }
-        }
-        if (status < HttpStatus.SC_OK || status > 299) { // Status 2xx is okay.
-            throw new RestStatusException(status);
-        }
-    }
-    
     public static String get(String url) {
         return new REST(url).get().response();
     }
@@ -327,5 +334,9 @@ public class REST {
                 request.addHeader("Accept", "application/json");
             };
         };
+    }
+
+    public void setErrorHandler(Consumer<CloseableHttpResponse> errorHandler) {
+        this.errorHandler = errorHandler;
     }
 }
