@@ -23,6 +23,11 @@ public abstract class AbstractDAO<E> {
     
     protected abstract Class<E> getEntityClass();
 
+    /**
+     * See also insertAll() and updateAll().
+     * @param entity will be inserted or updated into database collection
+     * @return true: success, false: DuplicateKeyException
+     */
     public boolean save(E entity) {
         try {
             ds().save(entity);
@@ -30,6 +35,24 @@ public abstract class AbstractDAO<E> {
         } catch (DuplicateKeyException e) {
             return false;
         }
+    }
+    
+    /**
+     * Save new objects to collection.
+     * Exception if document with ID already exists.
+     * @param entities -
+     */
+    public void insertAll(List<E> entities) {
+        ds().insert(entities);
+    }
+    
+    /**
+     * Update existing objects into collection.
+     * If object does not exist it will be inserted. If necessary the ID is set.
+     * @param entities -
+     */
+    public void updateAll(List<E> entities) {
+        ds().save(entities);
     }
     
     /**
