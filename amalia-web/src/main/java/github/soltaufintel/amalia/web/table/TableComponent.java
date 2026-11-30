@@ -41,6 +41,7 @@ public class TableComponent extends Action {
 	protected boolean rowDragDrop = false;
 	protected String rowDragDropCSS = "sortable";
 	protected String rowDragDropIdFieldname = "id";
+	protected String mt2 = "mt2";
 
 	public TableComponent(List<Col> cols, DataMap model, String listName) {
 		this("", cols, model, listName);
@@ -76,15 +77,10 @@ public class TableComponent extends Action {
 			}
 		}
 		StringBuilder sb = new StringBuilder();
-		if (tableCSS.startsWith("!")) {
-            sb.append("<table class=\"" + tableCSS.substring(1) + " " + sid + "\">");
-		} else if (rowDragDrop) {
-            sb.append("<table class=\"table mt2 wauto " + tableCSS + " " + sid + "\">");
-		} else {
-		    sb.append("<table class=\"table table-striped table-hover mt2 " + tableCSS + " " + sid + "\">");
-		}
-        sb.append("\n<thead><tr>\n");
-        
+        sb.append("<table class=\"");
+        sb.append(cssClass());
+        sb.append("\">\n<thead><tr>\n");
+
         sb.append(makeHeader());
         
         sb.append("\n</tr></thead>");
@@ -107,6 +103,16 @@ public class TableComponent extends Action {
             html = "<form id=\"sid" + sid + "\">" + sb.toString() + "</form>";
         } else {
             html = sb.toString();
+        }
+	}
+	
+	protected String cssClass() {
+        if (tableCSS.startsWith("!")) {
+            return tableCSS.substring(1) + " " + sid;
+        } else if (rowDragDrop) {
+            return "table " + mt2 + " wauto " + tableCSS + " " + sid;
+        } else {
+            return "table table-striped table-hover " + mt2 + " " + tableCSS + " " + sid;
         }
 	}
 
@@ -362,5 +368,13 @@ public class TableComponent extends Action {
 	public TableComponent setRowClass(String rowClass) {
 		this.rowClass = rowClass;
 		return this;
+	}
+	
+	public TableComponent withMt2(String mt2) {
+	    if (mt2 == null) {
+	        throw new IllegalArgumentException();
+	    }
+	    this.mt2 = mt2;
+	    return this;
 	}
 }
