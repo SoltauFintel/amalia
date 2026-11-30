@@ -56,9 +56,13 @@ public abstract class AbstractDAO<E> {
     }
     
     /**
+     * @param entity nothing is done if it is null
      * @return number of deleted documents
      */
     public long delete(E entity) {
+        if (entity == null) {
+            return 0;
+        }
         return ds().delete(entity).getDeletedCount();
     }
 
