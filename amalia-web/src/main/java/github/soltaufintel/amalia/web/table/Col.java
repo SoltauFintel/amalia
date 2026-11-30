@@ -12,6 +12,7 @@ public class Col {
     private final String rowHTML;
     private final ColAlign align;
     private final boolean remove;
+    private final String hint;
     CompiledTemplate template;
 
     /**
@@ -20,7 +21,7 @@ public class Col {
      * @param rowHTML something like "{{i.FIELDNAME}}" where FIELDNAME varies. But it could be more complex HTML, e.g. a link.
      */
     public Col(String headerHTML, String rowHTML) {
-        this(false, null, ColSort.NONE, "", headerHTML, "", rowHTML, ColAlign.LEFT);
+        this(false, null, ColSort.NONE, "", headerHTML, "", rowHTML, ColAlign.LEFT, null);
     }
 
     /**
@@ -30,7 +31,7 @@ public class Col {
      * @param rowHTML something like "{{i.FIELDNAME}}" where FIELDNAME varies. But it could be more complex HTML, e.g. a link.
      */
     public Col(String headerHTML, String rowCSS, String rowHTML) {
-        this(false, null, ColSort.NONE, "", headerHTML, rowCSS, rowHTML, ColAlign.LEFT);
+        this(false, null, ColSort.NONE, "", headerHTML, rowCSS, rowHTML, ColAlign.LEFT, null);
     }
     
     /**
@@ -41,11 +42,11 @@ public class Col {
      * @param rowHTML something like "{{i.FIELDNAME}}" where FIELDNAME varies. But it could be more complex HTML, e.g. a link.
      */
     public Col(String headerCSS, String headerHTML, String rowCSS, String rowHTML) {
-        this(false, null, ColSort.NONE, headerCSS, headerHTML, rowCSS, rowHTML, ColAlign.LEFT);
+        this(false, null, ColSort.NONE, headerCSS, headerHTML, rowCSS, rowHTML, ColAlign.LEFT, null);
     }
 
     protected Col(boolean remove, String sortkey, ColSort sort, String headerCSS, String headerHTML, String rowCSS,
-            String rowHTML, ColAlign align) {
+            String rowHTML, ColAlign align, String hint) {
         this.remove = remove;
         this.sortkey = sortkey;
         this.sort = sort;
@@ -54,6 +55,7 @@ public class Col {
         this.rowCSS = rowCSS;
         this.rowHTML = rowHTML;
         this.align = align;
+        this.hint = hint;
     }
     
     /**
@@ -141,23 +143,31 @@ public class Col {
     }
 
     public Col sortable(String sortkey) {
-        return new Col(remove, sortkey, ColSort.ASC_DESC, headerCSS, headerHTML, rowCSS, rowHTML, align);
+        return new Col(remove, sortkey, ColSort.ASC_DESC, headerCSS, headerHTML, rowCSS, rowHTML, align, hint);
     }
 
     public Col asc(String sortkey) {
-        return new Col(remove, sortkey, ColSort.ASC, headerCSS, headerHTML, rowCSS, rowHTML, align);
+        return new Col(remove, sortkey, ColSort.ASC, headerCSS, headerHTML, rowCSS, rowHTML, align, hint);
     }
 
     public Col desc(String sortkey) {
-        return new Col(remove, sortkey, ColSort.DESC, headerCSS, headerHTML, rowCSS, rowHTML, align);
+        return new Col(remove, sortkey, ColSort.DESC, headerCSS, headerHTML, rowCSS, rowHTML, align, hint);
     }
 
     public Col center() {
-        return new Col(remove, sortkey, sort, headerCSS, headerHTML, rowCSS, rowHTML, ColAlign.CENTER);
+        return new Col(remove, sortkey, sort, headerCSS, headerHTML, rowCSS, rowHTML, ColAlign.CENTER, hint);
     }
     
     public Col right() {
-        return new Col(remove, sortkey, sort, headerCSS, headerHTML, rowCSS, rowHTML, ColAlign.RIGHT);
+        return new Col(remove, sortkey, sort, headerCSS, headerHTML, rowCSS, rowHTML, ColAlign.RIGHT, hint);
+    }
+
+    /**
+     * @param hint title for column header
+     * @return this
+     */
+    public Col hint(String hint) {
+        return new Col(remove, sortkey, sort, headerCSS, headerHTML, rowCSS, rowHTML, align, hint);
     }
 
     /**
@@ -166,7 +176,7 @@ public class Col {
      */
     public Col nobr() {
         return new Col(remove, sortkey, sort, headerCSS, headerHTML, rowCSS,
-                "<span style=\"white-space: nowrap;\">" + rowHTML + "</span>", align);
+                "<span style=\"white-space: nowrap;\">" + rowHTML + "</span>", align, hint);
     }
 
     /**
@@ -175,7 +185,7 @@ public class Col {
      * @return change Col
      */
     public Col remove(boolean condition) {
-        return new Col(condition, sortkey, sort, headerCSS, headerHTML, rowCSS, rowHTML, align);
+        return new Col(condition, sortkey, sort, headerCSS, headerHTML, rowCSS, rowHTML, align, hint);
     }
 
     public String getSortkey() {
@@ -210,6 +220,10 @@ public class Col {
         return remove;
     }
     
+    public String getHint() {
+        return hint == null ? "" : hint;
+    }
+
     public enum ColAlign {
         LEFT, // default
         CENTER,

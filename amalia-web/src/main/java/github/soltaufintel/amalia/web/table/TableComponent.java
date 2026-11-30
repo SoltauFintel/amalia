@@ -127,6 +127,10 @@ public class TableComponent extends Action {
                 } else if (ColAlign.CENTER.equals(col.getAlign())) {
                     headers.append(" tac");
                 }
+                if (!col.getHint().isEmpty()) {
+                    headers.append("\" title=\"");
+                    headers.append(col.getHint());
+                }
                 headers.append("\">");
 			} else {
                 headers.append("\n<th");
@@ -135,8 +139,18 @@ public class TableComponent extends Action {
                 } else if (ColAlign.CENTER.equals(col.getAlign())) {
                     headers.append(" class=\"tac\"");
                 }
-                headers.append("><a href=\"#\" class=\"sortlink " + col.getHeaderCSS() + "\" hx-get=\"" + sortlink + i
-                        + "\" hx-target=\"." + sid + "\" hx-swap=\"outerHTML\">");
+                headers.append("><a href=\"#\" class=\"sortlink ");
+                headers.append(col.getHeaderCSS());
+                if (!col.getHint().isEmpty()) {
+                    headers.append("\" title=\"");
+                    headers.append(col.getHint());
+                }
+                headers.append("\" hx-get=\"");
+                headers.append(sortlink);
+                headers.append(i);
+                headers.append("\" hx-target=\".");
+                headers.append(sid);
+                headers.append("\" hx-swap=\"outerHTML\">");
 			}
 			String content = compiler.compile(col.getHeaderHTML()).render(model);
 			headers.append(content);
