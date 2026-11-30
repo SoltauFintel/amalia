@@ -6,12 +6,12 @@ import java.util.List;
 import github.soltaufintel.amalia.auth.IUser;
 import github.soltaufintel.amalia.auth.IUserService;
 import github.soltaufintel.amalia.auth.UserLockState;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IConfig;
 
 public class SimpleUserService implements IUserService {
     private final SimpleUser user;
     
-    public SimpleUserService(AppConfig config) {
+    public SimpleUserService(IConfig config) {
         user = new SimpleUser(config.get("user.login"), config.get("user.mail"), config.get("user.password"), config.get("user.salt"));
     }
 

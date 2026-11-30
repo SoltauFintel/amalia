@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import github.soltaufintel.amalia.web.builder.Initializer;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IConfig;
 
 public class TemplatesFoldersInitializer implements Initializer {
     private final Class<?> ref;
@@ -29,7 +29,7 @@ public class TemplatesFoldersInitializer implements Initializer {
     }
 
     @Override
-    public void init(AppConfig config) {
+    public void init(IConfig config) {
         List<String> list = new ArrayList<>();
         for (String folder : folders) {
             list.addAll(getResourceFiles(folder));

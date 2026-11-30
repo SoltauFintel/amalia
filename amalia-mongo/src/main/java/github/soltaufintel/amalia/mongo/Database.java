@@ -14,7 +14,7 @@ import dev.morphia.Morphia;
 import dev.morphia.mapping.DiscriminatorFunction;
 import dev.morphia.mapping.MapperOptions;
 import dev.morphia.mapping.NamingStrategy;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IAppConfig;
 
 public class Database {
     private final String name;
@@ -89,7 +89,7 @@ public class Database {
         }
     }
     
-    public static void openDatabase(AppConfig config, Class<?>... entityClasses) {
+    public static void openDatabase(IAppConfig config, Class<?>... entityClasses) {
         var c = new DatabaseConfig(config);
         AbstractDAO.database = new Database(c, entityClasses);
         System.out.println("MongoDB database: " + c.getName() + "@" + c.getDbhost()

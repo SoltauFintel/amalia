@@ -3,7 +3,7 @@ package github.soltaufintel.amalia.auth;
 import github.soltaufintel.amalia.auth.rememberme.RememberMe;
 import github.soltaufintel.amalia.auth.rememberme.RememberMeInMongoDB;
 import github.soltaufintel.amalia.auth.webcontext.WebContext;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IAppConfig;
 
 public class MongoBasedAuthPlugin extends Auth {
     private final UserService sv = new UserService();
@@ -11,11 +11,11 @@ public class MongoBasedAuthPlugin extends Auth {
     /**
      * constructor with RememberMeInMongoDB
      */
-    public MongoBasedAuthPlugin(AppConfig config, int encryptionFrequency) {
+    public MongoBasedAuthPlugin(IAppConfig config, int encryptionFrequency) {
         this(config, new RememberMeInMongoDB(), encryptionFrequency);
     }
     
-    public MongoBasedAuthPlugin(AppConfig config, RememberMe rememberMe, int encryptionFrequency) {
+    public MongoBasedAuthPlugin(IAppConfig config, RememberMe rememberMe, int encryptionFrequency) {
         super(config, rememberMe, encryptionFrequency);
         WebContext.setCookieName(config);
     }

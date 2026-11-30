@@ -3,7 +3,7 @@ package github.soltaufintel.amalia.mongo;
 import java.util.ArrayList;
 import java.util.List;
 
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IConfig;
 
 public class DatabaseConfig {
     /** Host name of the MongoDB server, optionally with port number */
@@ -31,7 +31,7 @@ public class DatabaseConfig {
         }
     }
     
-    public DatabaseConfig(AppConfig config) {
+    public DatabaseConfig(IConfig config) {
         name = config.get("dbname");
         if (name == null || name.isEmpty()) {
             throw new RuntimeException("Config parameter 'dbname' missing!");

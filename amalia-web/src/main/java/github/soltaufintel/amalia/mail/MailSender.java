@@ -2,12 +2,12 @@ package github.soltaufintel.amalia.mail;
 
 import org.pmw.tinylog.Logger;
 
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IAppConfig;
 
 public class MailSender extends AbstractMailSender {
     public static final String SMTP_SERVER = "mail.smtp-server";
 
-    public void send(Mail mail, AppConfig app) {
+    public void send(Mail mail, IAppConfig app) {
         send(mail, new MailConfig() {
             @Override
             public String getUsername() {

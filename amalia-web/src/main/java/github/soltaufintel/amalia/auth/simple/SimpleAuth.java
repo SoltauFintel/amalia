@@ -3,7 +3,7 @@ package github.soltaufintel.amalia.auth.simple;
 import github.soltaufintel.amalia.auth.Auth;
 import github.soltaufintel.amalia.auth.IUserService;
 import github.soltaufintel.amalia.auth.rememberme.NoOpRememberMe;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IAppConfig;
 
 /**
  * Use in WebAppBuilder with <code>.withAuth(new SimpleAuth())</code>
@@ -12,7 +12,7 @@ import github.soltaufintel.amalia.web.config.AppConfig;
 public class SimpleAuth extends Auth {
     private final IUserService userService;
 
-    public SimpleAuth(AppConfig config) {
+    public SimpleAuth(IAppConfig config) {
         super(config, new NoOpRememberMe(), config.getInt("encryption-frequency", 0), new SimpleAuthRoutes());
         userService = new SimpleUserService(config);
     }

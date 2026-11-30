@@ -1,7 +1,7 @@
 package github.soltaufintel.amalia.auth.webcontext;
 
 import github.soltaufintel.amalia.spark.Context;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IConfig;
 import github.soltaufintel.amalia.web.route.RouteHandler;
 import spark.Request;
 import spark.Response;
@@ -38,9 +38,13 @@ public class WebContext {
         return handler.handle(ctx);
     }
     
-    public static void setCookieName(AppConfig config) {
+    public static void setCookieName(IConfig config) {
         String appName = config.get("app.name");
-        cookieName = "KNOWNUSERID" + appName;
+        setCookieName("KNOWNUSERID" + appName);
+    }
+
+    public static void setCookieName(String pCookieName) {
+        cookieName = pCookieName;
     }
 
     public String ipAddress() {

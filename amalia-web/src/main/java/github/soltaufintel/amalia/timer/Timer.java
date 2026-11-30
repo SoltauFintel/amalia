@@ -12,7 +12,7 @@ import org.quartz.Trigger;
 import org.quartz.TriggerBuilder;
 import org.quartz.impl.StdSchedulerFactory;
 
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IConfig;
 
 /**
  * Timer builder
@@ -26,10 +26,10 @@ public class Timer {
     /** Set value at program start! */
     public static String TIMER_ACTIVE_LABEL = "TIMER_ACTIVE";
     public static Timer INSTANCE;
-    private final AppConfig config;
+    private final IConfig config;
     private final org.quartz.Scheduler scheduler;
     
-    public static Timer create(AppConfig config) {
+    public static Timer create(IConfig config) {
         if (INSTANCE != null) {
             throw new RuntimeException("Timer has already been created!");
         }
@@ -37,7 +37,7 @@ public class Timer {
         return INSTANCE;
     }
     
-    private Timer(AppConfig config) {
+    private Timer(IConfig config) {
         this.config = config;
         try {
             scheduler = new StdSchedulerFactory().getScheduler();

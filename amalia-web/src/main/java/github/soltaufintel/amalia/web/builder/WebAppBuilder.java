@@ -11,7 +11,8 @@ import github.soltaufintel.amalia.web.action.Action;
 import github.soltaufintel.amalia.web.action.GuruError404Page;
 import github.soltaufintel.amalia.web.action.GuruErrorPage;
 import github.soltaufintel.amalia.web.action.PageInitializer;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.AppConfigFactory;
+import github.soltaufintel.amalia.web.config.IAppConfig;
 import github.soltaufintel.amalia.web.route.ExceptionRouteDefinition;
 import github.soltaufintel.amalia.web.route.PingRouteDefinition;
 import github.soltaufintel.amalia.web.route.Routes;
@@ -22,7 +23,7 @@ public class WebAppBuilder {
     private final String appVersion;
     private final List<Initializer> initializers = new ArrayList<>();
     private LoggingInitializer logging = new LoggingInitializer(Level.INFO);
-    private AppConfig config;
+    private IAppConfig config;
     private final List<Routes> routes = new ArrayList<>();
     private PageInitializer pageInit = new PageInitializer();
     private Banner banner = new Banner();
@@ -35,7 +36,7 @@ public class WebAppBuilder {
 
     public WebApp build() {
         return new WebApp(appVersion, logging,
-                config == null ? new AppConfig() : config,
+                config == null ? AppConfigFactory.factory.create() : config,
                 initializers, routes, pageInit, banner);
     }
     
@@ -48,7 +49,7 @@ public class WebAppBuilder {
         return this;
     }
     
-    public WebAppBuilder withConfig(AppConfig config) {
+    public WebAppBuilder withConfig(IAppConfig config) {
         this.config = config;
         return this;
     }

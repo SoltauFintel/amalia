@@ -8,11 +8,11 @@ import java.time.format.DateTimeFormatter;
 
 import org.pmw.tinylog.Logger;
 
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IAppConfig;
 
 public class Banner {
 
-    public void print(String appVersion, AppConfig config) {
+    public void print(String appVersion, IAppConfig config) {
         banner();
         System.out.println("v" + appVersion + " ready on port " + config.getPort());
         System.out.println("Configuration file: " + config.getFilename()

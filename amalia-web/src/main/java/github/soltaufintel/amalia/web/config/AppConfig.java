@@ -1,5 +1,6 @@
 package github.soltaufintel.amalia.web.config;
 
+import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -15,7 +16,7 @@ import java.util.Properties;
  * "/AppConfig.properties" will be used.
  * </p>
  */
-public class AppConfig {
+public class AppConfig implements IAppConfig {
     private final Properties properties;
     private final String configFile;
 
@@ -23,6 +24,11 @@ public class AppConfig {
         String dn = System.getenv("CONFIG");
         if (dn == null || dn.isBlank()) {
             dn = "AppConfig.properties";
+            if (!new File(dn).isFile()) {
+                dn = "/AppConfig.properties";
+            }
+        } else if (!new File(dn).isFile() && !dn.startsWith("/")) {
+            dn = "/" + dn;
         }
         properties = new Properties();
         configFile = load(dn);
@@ -41,34 +47,13 @@ public class AppConfig {
     protected String load(String dn) {
         try {
             properties.load(new FileReader(dn));
-        } catch (IOException e1) {
-            if (dn.startsWith("/")) {
-                throw new RuntimeException(e1);
-            }
-            try {
-                dn = "/" + dn;
-                properties.load(new FileReader(dn));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+        } catch (IOException e) {
+            throw new RuntimeException("Error reading file " + new File(dn).getAbsolutePath() + ": " + e.getMessage(), e);
         }
         return dn;
     }
 
-    /**
-     * @param key
-     * @return null if property does not exist
-     */
-    public String get(String key) {
-        return get(key, null);
-    }
-
-    /**
-     * @param key -
-     * @param pDefault -
-     * @return pDefault if property does not exist.
-     * If property value starts with "!!" the following value is used as environment variable and its value is returned.
-     */
+    @Override
     public String get(String key, String pDefault) {
         String ret = properties.getProperty(key);
         if (ret != null && ret.startsWith("!!")) {
@@ -77,16 +62,12 @@ public class AppConfig {
         return ret == null ? pDefault : ret;
     }
     
-    public int getInt(String key, int pDefault) {
-        String a = get(key, null);
-        return a == null ? pDefault : Integer.parseInt(a);
-    }
-
     /**
      * separator is ","
      * @param key -
      * @return separated trimmed values, no empty values, null if key does not exist, empty list if value is empty
      */
+    @Override
     public List<String> getList(String key) {
         var r = get(key, null);
         if (r == null) {
@@ -101,28 +82,17 @@ public class AppConfig {
         return ret;
     }
 
+    @Override
     public String getFilename() {
         return configFile;
     }
 
-    public boolean isDevelopment() {
-        return "true".equals(get("development"));
-    }
-
-    /**
-     * @param key
-     * @return true if the key exists and has got a non-empty value
-     */
-    public boolean hasFilledKey(String key) {
-        String value = get(key);
-        return value != null && !value.isBlank();
-    }
-    
     /**
      * @return port number from configuration file
      * (or if not set default from env var 'PORT'
      *  or if not set built-in value 8080)
      */
+    @Override
     public int getPort() {
         int de = 8080;
         String p = System.getenv("PORT");
@@ -132,6 +102,7 @@ public class AppConfig {
         return getInt("port", de);
     }
 
+    @Override
     public List<Integer> getPorts() {
     	List<Integer> ports = splitPorts(System.getenv("PORTS"));
     	if (ports == null) {

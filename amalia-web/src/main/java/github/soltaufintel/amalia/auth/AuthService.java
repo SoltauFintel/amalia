@@ -25,7 +25,7 @@ import github.soltaufintel.amalia.auth.webcontext.WebContext;
 import github.soltaufintel.amalia.mail.Mail;
 import github.soltaufintel.amalia.mail.MailSender;
 import github.soltaufintel.amalia.web.action.Escaper;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IAppConfig;
 
 public class AuthService implements IAuthService {
     public static MailSender mailSender = new MailSender();
@@ -34,7 +34,7 @@ public class AuthService implements IAuthService {
     private final PasswordRules passwordRules;
     private final RememberMe rememberMe;
     private final WebContext ctx;
-    private final AppConfig config;
+    private final IAppConfig config;
     private boolean sendMailAllowed = true;
     
     /**
@@ -46,7 +46,7 @@ public class AuthService implements IAuthService {
      * @param config application configuration
      */
     public AuthService(IUserService userService, int encryptionFrequency, PasswordRules passwordRules,
-            RememberMe rememberMe, WebContext ctx, AppConfig config) {
+            RememberMe rememberMe, WebContext ctx, IAppConfig config) {
         sv = userService;
         if (encryptionFrequency < 7000) {
             throw new IllegalArgumentException("encryptionFrequency must be at least 7000!");

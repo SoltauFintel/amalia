@@ -3,11 +3,11 @@ package github.soltaufintel.amalia.auth;
 import github.soltaufintel.amalia.auth.rememberme.RememberMe;
 import github.soltaufintel.amalia.auth.webcontext.WebContext;
 import github.soltaufintel.amalia.spark.Context;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IAppConfig;
 
 public abstract class Auth extends AbstractAuth {
     public static IAuth auth;
-    private final AppConfig config;
+    private final IAppConfig config;
     private final int encryptionFrequency;
     private PasswordRules passwordRules = new MinimalPasswordRules();
     
@@ -16,7 +16,7 @@ public abstract class Auth extends AbstractAuth {
      * @param rememberMe -
      * @param encryptionFrequency secret value, usually between 7000 and 10000
      */
-    public Auth(AppConfig config, RememberMe rememberMe, int encryptionFrequency) {
+    public Auth(IAppConfig config, RememberMe rememberMe, int encryptionFrequency) {
         this(config, rememberMe, encryptionFrequency, new AuthRoutes(new AuthPages()));
     }
 
@@ -26,7 +26,7 @@ public abstract class Auth extends AbstractAuth {
      * @param encryptionFrequency secret value, usually between 7000 and 10000
      * @param routes -
      */
-    public Auth(AppConfig config, RememberMe rememberMe, int encryptionFrequency, IAuthRoutes routes) {
+    public Auth(IAppConfig config, RememberMe rememberMe, int encryptionFrequency, IAuthRoutes routes) {
         super(rememberMe, routes);
         this.config = config;
         this.encryptionFrequency = encryptionFrequency;

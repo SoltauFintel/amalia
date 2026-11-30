@@ -14,7 +14,7 @@ import github.soltaufintel.amalia.web.action.PageInitializer;
 import github.soltaufintel.amalia.web.builder.Banner;
 import github.soltaufintel.amalia.web.builder.Initializer;
 import github.soltaufintel.amalia.web.builder.LoggingInitializer;
-import github.soltaufintel.amalia.web.config.AppConfig;
+import github.soltaufintel.amalia.web.config.IAppConfig;
 import github.soltaufintel.amalia.web.engine.Engine;
 import github.soltaufintel.amalia.web.engine.EngineMP;
 import github.soltaufintel.amalia.web.engine.IEngine;
@@ -23,7 +23,7 @@ import github.soltaufintel.amalia.web.route.Routes;
 public class WebApp {
     private final String appVersion;
     private final LoggingInitializer logging;
-    private final AppConfig config;
+    private final IAppConfig config;
     private final List<Initializer> initializers;
     private final List<Routes> routes;
     private final PageInitializer pageInit;
@@ -31,7 +31,7 @@ public class WebApp {
     
     private List<IEngine> engines;
 
-    public WebApp(String appVersion, LoggingInitializer logging, AppConfig config,
+    public WebApp(String appVersion, LoggingInitializer logging, IAppConfig config,
             List<Initializer> initializers, List<Routes> routes, PageInitializer pageInit, Banner banner) {
         this.appVersion = appVersion;
         this.logging = logging;
@@ -59,7 +59,7 @@ public class WebApp {
         banner.ready();
     }
 
-    protected void startEngine(AppConfig config) {
+    protected void startEngine(IAppConfig config) {
     	engines = new ArrayList<>();
     	String staticFiles = config.get("static-files", "web");
     	String appName = config.get("app.name");
@@ -83,7 +83,7 @@ public class WebApp {
         r.routes();
     }
     
-    public AppConfig getConfig() {
+    public IAppConfig getConfig() {
         return config;
     }
 }
