@@ -18,7 +18,11 @@ public abstract class Page extends Action {
         if (!render || isPOST()) {
             return "";
         } else {
-            return templates.render(getPage(), model);
+            try {
+                return templates.render(getPage(), model);
+            } catch (Exception e) {
+                throw new RuntimeException("Error rendering " + getClass().getSimpleName() + ". " + e.getMessage(), e);
+            }
         }
     }
 
