@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.function.Consumer;
 
 import org.apache.http.HttpHost;
@@ -69,13 +70,25 @@ public class REST {
         rest.client = client;
         return rest;
     }
-
+    
     public REST withAuthorizationAndErrorHandling(String authorization, Consumer<CloseableHttpResponse> errorHandler) {
         REST rest = new REST(uri);
         rest.authorization = authorization;
         rest.errorHandler = errorHandler;
         rest.client = client;
         return rest;
+    }
+
+    /**
+     * Sets Authorization header with "Basic Base64{username:password}".
+     * @param username or login
+     * @param password or token
+     * @return new REST instance
+     */
+    public REST withBasicAuthorization(String username, String password) {
+        String creds = username + ":" + password;
+        String authHeader = "Basic " + Base64.getEncoder().encodeToString(creds.getBytes(StandardCharsets.UTF_8));
+        return withAuthorization(authHeader);
     }
 
     public REST withoutErrorHandling() {
