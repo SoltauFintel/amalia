@@ -77,6 +77,14 @@ public class Col {
         return ix(header, fieldname, link).sortable(fieldname);
     }
 
+    public static Col i(String header, String fieldname, String link, String target) {
+        return ix(header, fieldname, link, target).sortable(fieldname);
+    }
+
+    public static Col i_blank(String header, String fieldname, String link) {
+        return ix(header, fieldname, link, "_blank").sortable(fieldname);
+    }
+
     /**
      * Convenience method for creating a Col with run var "i". Col is a link.
      * @param header column title (can be HTML)
@@ -86,6 +94,21 @@ public class Col {
      */
     public static Col ix(String header, String fieldname, String link) {
         return new Col(header, "<a href=\"" + link + "\">{{i." + fieldname + "}}</a>");
+    }
+
+    /**
+     * target="_blank"
+     * @param header column title (can be HTML)
+     * @param fieldname just the fieldname - makes rowHTML = "<a href=LINK>{{i.FIELDNAME}}</a>"
+     * @param link -
+     * @return new Col, not sorted, with target="_blank"
+     */
+    public static Col ix_blank(String header, String fieldname, String link) {
+        return ix(header, fieldname, link, "_blank");
+    }
+
+    public static Col ix(String header, String fieldname, String link, String target) {
+        return new Col(header, "<a href=\"" + link + "\" target=\"" + target + "\">{{i." + fieldname + "}}</a>");
     }
 
     /**
@@ -107,6 +130,14 @@ public class Col {
      */
     public static Col si(String header, String fieldname, String link) {
         return i(header, fieldname, link).sortable(fieldname);
+    }
+
+    public static Col si(String header, String fieldname, String link, String target) {
+        return i(header, fieldname, link, target).sortable(fieldname);
+    }
+
+    public static Col si_blank(String header, String fieldname, String link) {
+        return i(header, fieldname, link, "_blank").sortable(fieldname);
     }
 
     public Col sortable(String sortkey) {
