@@ -31,20 +31,33 @@ public class FileService {
 
     private FileService() {
     }
-    
-    public static List<String> listFolders(File folder) {
+
+    /**
+     * @param dir -
+     * @return directory names, omitting dirs starting with "."
+     */
+    public static List<String> listDirs(File dir) {
         List<String> ret = new ArrayList<>();
-        if (folder.isDirectory()) {
-            File[] folders = folder.listFiles();
-            if (folders != null) {
-                for (File f : folders) {
-                    if (f.isDirectory() && !f.getName().startsWith(".")) {
-                        ret.add(f.getName());
+        if (dir != null && dir.isDirectory()) {
+            File[] dirs = dir.listFiles();
+            if (dirs != null) {
+                for (File file : dirs) {
+                    if (file.isDirectory() && !file.getName().startsWith(".")) {
+                        ret.add(file.getName());
                     }
                 }
             }
         }
         return ret;
+    }
+
+    /**
+     * @deprecated use listDirs
+     * @param dir -
+     * @return directory names
+     */
+    public static List<String> listFolders(File dir) {
+        return listDirs(dir);
     }
     
     public static String loadPlainTextFile(File file) {
@@ -146,13 +159,24 @@ public class FileService {
         return ret;
     }
 
-    public static void deleteFolder(File folder) {
+    /**
+     * @deprecated use deleteDirectory
+     * @param dir -
+     */
+    public static void deleteFolder(File dir) {
         try {
-            FileUtils.deleteDirectory(folder);
+            FileUtils.deleteDirectory(dir);
         } catch (IOException ignore) {
         }
     }
-    
+
+    public static void deleteDirectory(File dir) {
+        try {
+            FileUtils.deleteDirectory(dir);
+        } catch (IOException ignore) {
+        }
+    }
+
     public static void copyFile(File fromFile, File toDir) {
         try {
             toDir.mkdirs();
@@ -218,14 +242,14 @@ public class FileService {
         }
     }
 
-    public static void zip(File folder, File zipFile) {
-        if (folder == null || !folder.isDirectory()) {
+    public static void zip(File dir, File zipFile) {
+        if (dir == null || !dir.isDirectory()) {
             return;
         }
         zipFile.delete();
-        int startOfFilenameWithRelativePath = folder.getAbsolutePath().length() + 1;
+        int startOfFilenameWithRelativePath = dir.getAbsolutePath().length() + 1;
         try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(zipFile))) {
-            Files.walkFileTree(folder.toPath(), new SimpleFileVisitor<Path>() {
+            Files.walkFileTree(dir.toPath(), new SimpleFileVisitor<Path>() {
                 @Override
                 public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) throws IOException {
                     out.putNextEntry(new ZipEntry(path.toFile().getAbsolutePath()
@@ -273,17 +297,17 @@ public class FileService {
         return prettyJSON(new Gson().toJson(data));
     }
 
-    public static List<File> findFiles(File folder, String nameEndsWith) {
-    	return findFiles(folder, file -> file.getName().endsWith(nameEndsWith));
+    public static List<File> findFiles(File dir, String nameEndsWith) {
+    	return findFiles(dir, file -> file.getName().endsWith(nameEndsWith));
     }
     
-    public static List<File> findFiles(File folder, Predicate<File> test) {
-    	if (!folder.isDirectory()) {
+    public static List<File> findFiles(File dir, Predicate<File> test) {
+    	if (!dir.isDirectory()) {
     		return List.of();
     	}
 		try {
 			final List<File> files = new ArrayList<>();
-			Files.walkFileTree(folder.toPath(), new SimpleFileVisitor<Path>() {
+			Files.walkFileTree(dir.toPath(), new SimpleFileVisitor<Path>() {
 				@Override
 				public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
 					if (test.test(file.toFile())) {
@@ -332,9 +356,9 @@ public class FileService {
         return files != null && files.length == 0;
     }
 
-    public static long calculateFolderSize(Path folderPath) throws IOException {
+    public static long calculateDirectorySize(Path dir) throws IOException {
         final long[] totalSize = { 0 };
-        Files.walkFileTree(folderPath, new SimpleFileVisitor<>() {
+        Files.walkFileTree(dir, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                 totalSize[0] += attrs.size(); // Add the size of each file
@@ -348,6 +372,16 @@ public class FileService {
             }
         });
         return totalSize[0];
+    }
+    
+    /**
+     * @deprecated use calculateDirectorySize
+     * @param dir -
+     * @return -
+     * @throws IOException
+     */
+    public static long calculateFolderSize(Path dir) throws IOException {
+        return calculateDirectorySize(dir);
     }
 
     public static void makeExecutable(Path binaryPath) throws IOException { // 755

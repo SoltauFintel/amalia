@@ -11,10 +11,10 @@ public abstract class JsonFileDAO<T> {
         return new JsonFile<T>(file).getList();
     }
 
-    public List<T> loadAll(File folder, Collection<String> names) {
+    public List<T> loadAll(File directory, Collection<String> names) {
         List<T> ret = new ArrayList<>();
         for (String name : names) {
-            ret.addAll(load(new File(folder, name + ".json")));
+            ret.addAll(load(new File(directory, name + ".json")));
         }
         return ret;
     }
