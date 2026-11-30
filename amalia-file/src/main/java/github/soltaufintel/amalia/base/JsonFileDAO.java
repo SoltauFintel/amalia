@@ -5,6 +5,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * @param <T> -
+ * @deprecated will be removed
+ */
 public abstract class JsonFileDAO<T> {
 
     public List<T> load(File file) {

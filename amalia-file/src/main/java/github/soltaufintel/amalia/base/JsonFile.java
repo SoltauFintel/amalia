@@ -4,6 +4,10 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * @param <T> -
+ * @deprecated will be removed
+ */
 public class JsonFile<T> {
     private List<T> list;
 
