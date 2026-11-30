@@ -1,8 +1,12 @@
 package github.soltaufintel.amalia.mongo;
 
+import java.util.concurrent.TimeUnit;
+
 import org.bson.Document;
 import org.pmw.tinylog.Logger;
 
+import com.mongodb.ConnectionString;
+import com.mongodb.MongoClientSettings;
 import com.mongodb.MongoTimeoutException;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
@@ -17,6 +21,8 @@ import dev.morphia.mapping.NamingStrategy;
 import github.soltaufintel.amalia.web.config.IAppConfig;
 
 public class Database {
+    /** seconds, turn off: value below 1 */
+    public static int CONNECT_TIMEOUT = 30;
     private final String name;
     private MongoClient client;
     private Datastore ds;
@@ -24,6 +30,7 @@ public class Database {
     public Database(String dbhost, String name, String user, String password, Class<?> ... entityClasses) {
         this.name = name;
         client = createClient(dbhost, name, user, password);
+        verifyConnection(this.client, name);
         ds = createDatastore(client, name);
         initDatastore(ds, entityClasses);
     }
@@ -41,11 +48,48 @@ public class Database {
     }
     
     protected MongoClient createClient(String dbhost, String name, String user, String password) {
-        String cs = "";
-        if (user != null && !user.isEmpty()) {
-            cs = user + ":" + password + "@";
+        if (CONNECT_TIMEOUT > 0) {
+            String credentials = (user != null && !user.isEmpty())
+                    ? user + ":" + password + "@"
+                    : "";
+            String uri = "mongodb://" + credentials + dbhost + "/" + name;
+    
+            ConnectionString connectionString = new ConnectionString(uri);
+            MongoClientSettings settings = MongoClientSettings.builder()
+                    .applyConnectionString(connectionString)
+                    .applyToClusterSettings(builder -> builder.serverSelectionTimeout(CONNECT_TIMEOUT, TimeUnit.SECONDS))
+                    .applyToSocketSettings(builder -> builder.connectTimeout(CONNECT_TIMEOUT, TimeUnit.SECONDS))
+                    .build();
+    
+            return MongoClients.create(settings);
+        } else {
+            String cs = "";
+            if (user != null && !user.isEmpty()) {
+                cs = user + ":" + password + "@";
+            }
+            return MongoClients.create("mongodb://" + cs + dbhost + "/" + name);
         }
-        return MongoClients.create("mongodb://" + cs + dbhost + "/" + name);
+    }
+    
+    protected void verifyConnection(MongoClient client, String dbName) {
+        try {
+            MongoDatabase targetDb = client.getDatabase(dbName);
+            targetDb.runCommand(new Document("ping", 1));
+        } catch (MongoTimeoutException e) {
+            closeQuietly(client);
+            throw new IllegalStateException(
+                    "MongoDB could not be opened within " + CONNECT_TIMEOUT + " seconds (DB: " + dbName + ")", e);
+        } catch (RuntimeException e) {
+            closeQuietly(client);
+            throw new IllegalStateException("Failed to connect to MongoDB (DB: " + dbName + "): " + e.getMessage(), e);
+        }
+    }
+    
+    protected final void closeQuietly(MongoClient client) {
+        try {
+            client.close();
+        } catch (Exception ignored) {
+        }
     }
     
     protected Datastore createDatastore(MongoClient client, String name) {
